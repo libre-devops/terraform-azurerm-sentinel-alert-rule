@@ -8,7 +8,7 @@ resource "azurerm_sentinel_alert_rule_scheduled" "this" {
   for_each = var.scheduled_alert_rules
 
   log_analytics_workspace_id = local.workspace_id
-  name                       = each.key
+  name                       = coalesce(each.value.name, each.key)
   display_name               = coalesce(each.value.display_name, each.key)
   query                      = each.value.query
   severity                   = each.value.severity
@@ -104,7 +104,7 @@ resource "azurerm_sentinel_alert_rule_nrt" "this" {
   for_each = var.nrt_alert_rules
 
   log_analytics_workspace_id = local.workspace_id
-  name                       = each.key
+  name                       = coalesce(each.value.name, each.key)
   display_name               = coalesce(each.value.display_name, each.key)
   query                      = each.value.query
   severity                   = each.value.severity
@@ -191,7 +191,7 @@ resource "azurerm_sentinel_alert_rule_ms_security_incident" "this" {
   for_each = var.ms_security_incident_alert_rules
 
   log_analytics_workspace_id = local.workspace_id
-  name                       = each.key
+  name                       = coalesce(each.value.name, each.key)
   display_name               = coalesce(each.value.display_name, each.key)
   product_filter             = each.value.product_filter
   severity_filter            = each.value.severity_filter

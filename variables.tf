@@ -128,6 +128,7 @@ DESC
     product_filter  = string
     severity_filter = list(string)
 
+    name                        = optional(string)
     display_name                = optional(string)
     description                 = optional(string)
     enabled                     = optional(bool, true)
@@ -168,6 +169,7 @@ DESC
     query    = string
     severity = string
 
+    name                        = optional(string)
     display_name                = optional(string)
     description                 = optional(string)
     enabled                     = optional(bool, true)
@@ -267,13 +269,16 @@ variable "scheduled_alert_rules" {
 Scheduled (KQL) analytics rules keyed by name; the key doubles as the display name unless
 display_name is set. The full provider surface is exposed: query timing, trigger threshold,
 suppression, MITRE tactics and techniques, entity mappings, alert details overrides, event
-grouping, and incident creation with grouping.
+grouping, and incident creation with grouping. Set name to give the rule a distinct Azure id from
+its logical key (for example a random uuid), so a destroy then re-apply uses a fresh id and dodges
+Sentinel's deleted-rule-id tombstone; display_name still defaults to the key.
 DESC
 
   type = map(object({
     query    = string
     severity = string
 
+    name                        = optional(string)
     display_name                = optional(string)
     description                 = optional(string)
     enabled                     = optional(bool, true)

@@ -325,3 +325,30 @@ run "rejects_wrong_workspace_id" {
 
   expect_failures = [var.workspace_id]
 }
+
+# The name override lets a rule take a distinct Azure id from its logical key, so a destroy/re-apply
+# can use a fresh id and dodge Sentinel's deleted-rule-id tombstone. display_name still defaults to
+# the key.
+run "name_override" {
+  command = plan
+
+  variables {
+    scheduled_alert_rules = {
+      "brute-force-signin" = {
+        name     = "11111111-2222-3333-4444-555555555555"
+        query    = "SigninLogs | take 1"
+        severity = "High"
+      }
+    }
+  }
+
+  assert {
+    condition     = azurerm_sentinel_alert_rule_scheduled.this["brute-force-signin"].name == "11111111-2222-3333-4444-555555555555"
+    error_message = "name should use the override when set."
+  }
+
+  assert {
+    condition     = azurerm_sentinel_alert_rule_scheduled.this["brute-force-signin"].display_name == "brute-force-signin"
+    error_message = "display_name should still default to the key."
+  }
+}
