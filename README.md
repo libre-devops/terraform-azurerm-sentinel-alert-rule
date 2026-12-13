@@ -47,7 +47,7 @@ One module for the whole analytics rule surface, one map per kind:
 - **Explicit onboarding dependency.** `workspace_id` accepts the sentinel module's
   `onboarding_id` (or a plain workspace id) and parses the workspace id back out of it.
 
-Requires Terraform >= 1.9 and azurerm >= 4.0. Pairs with
+Requires Terraform >= 1.17 and azurerm >= 5.0. Pairs with
 [`libre-devops/sentinel/azurerm`](https://registry.terraform.io/modules/libre-devops/sentinel/azurerm/latest),
 which owns the workspace onboarding.
 
@@ -56,14 +56,14 @@ which owns the workspace onboarding.
 ```hcl
 module "sentinel" {
   source  = "libre-devops/sentinel/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.log_analytics.workspace_ids["log-ldo-uks-prd-001"]
 }
 
 module "sentinel_alert_rule" {
   source  = "libre-devops/sentinel-alert-rule/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.sentinel.onboarding_id
 
@@ -135,15 +135,15 @@ The Requirements, Providers, Inputs, Outputs, and Resources below are generated 
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.0, < 2.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Modules
 
@@ -152,7 +152,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [azurerm_sentinel_alert_rule_anomaly_built_in.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/sentinel_alert_rule_anomaly_built_in) | resource |
 | [azurerm_sentinel_alert_rule_anomaly_duplicate.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/sentinel_alert_rule_anomaly_duplicate) | resource |
 | [azurerm_sentinel_alert_rule_fusion.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/sentinel_alert_rule_fusion) | resource |
@@ -164,7 +164,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_anomaly_built_in_alert_rules"></a> [anomaly\_built\_in\_alert\_rules](#input\_anomaly\_built\_in\_alert\_rules) | Built-in anomaly rules keyed by a label. Identify the rule by its name or display\_name (one is<br/>required). These cannot be created or deleted, only enabled, disabled, and switched between<br/>Production and Flighting modes; destroying one disables it. | <pre>map(object({<br/>    mode    = string<br/>    enabled = optional(bool, true)<br/><br/>    name         = optional(string)<br/>    display_name = optional(string)<br/>  }))</pre> | `{}` | no |
 | <a name="input_anomaly_duplicate_alert_rules"></a> [anomaly\_duplicate\_alert\_rules](#input\_anomaly\_duplicate\_alert\_rules) | Duplicated anomaly rules keyed by a label that doubles as the display name unless display\_name is<br/>set: a copy of a built-in anomaly rule (by its id) whose observations you tune. Unspecified<br/>observations inherit from the built-in rule. | <pre>map(object({<br/>    built_in_rule_id = string<br/>    mode             = string<br/><br/>    display_name = optional(string)<br/>    enabled      = optional(bool, true)<br/><br/>    multi_select_observations = optional(list(object({<br/>      name   = string<br/>      values = list(string)<br/>    })), [])<br/><br/>    single_select_observations = optional(list(object({<br/>      name  = string<br/>      value = string<br/>    })), [])<br/><br/>    prioritized_exclude_observations = optional(list(object({<br/>      name       = string<br/>      prioritize = optional(string)<br/>      exclude    = optional(string)<br/>    })), [])<br/><br/>    threshold_observations = optional(list(object({<br/>      name  = string<br/>      value = string<br/>    })), [])<br/>  }))</pre> | `{}` | no |
 | <a name="input_fusion_alert_rules"></a> [fusion\_alert\_rules](#input\_fusion\_alert\_rules) | Fusion (advanced multistage attack detection) rules keyed by name. Sentinel enables a Fusion rule<br/>by default on new workspaces, so managing one here usually means importing or tuning source<br/>signals rather than net-new creation; most workspaces carry exactly one. | <pre>map(object({<br/>    alert_rule_template_guid = string<br/><br/>    enabled = optional(bool, true)<br/><br/>    sources = optional(list(object({<br/>      name    = string<br/>      enabled = optional(bool, true)<br/><br/>      sub_types = optional(list(object({<br/>        name               = string<br/>        severities_allowed = list(string)<br/>        enabled            = optional(bool, true)<br/>      })), [])<br/>    })), [])<br/>  }))</pre> | `{}` | no |
@@ -177,7 +177,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_alert_rule_ids"></a> [alert\_rule\_ids](#output\_alert\_rule\_ids) | One flat map of every rule created, keyed <kind>/<label>, to its id. |
 | <a name="output_alert_rule_ids_zipmap"></a> [alert\_rule\_ids\_zipmap](#output\_alert\_rule\_ids\_zipmap) | One flat map of every rule created, keyed <kind>/<label>, to { name, id }, for easy composition (metadata parent\_id, for example). |
 | <a name="output_anomaly_built_in_alert_rules"></a> [anomaly\_built\_in\_alert\_rules](#output\_anomaly\_built\_in\_alert\_rules) | Map of built-in anomaly rule label to the full rule object. |

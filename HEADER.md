@@ -47,7 +47,7 @@ One module for the whole analytics rule surface, one map per kind:
 - **Explicit onboarding dependency.** `workspace_id` accepts the sentinel module's
   `onboarding_id` (or a plain workspace id) and parses the workspace id back out of it.
 
-Requires Terraform >= 1.9 and azurerm >= 4.0. Pairs with
+Requires Terraform >= 1.17 and azurerm >= 5.0. Pairs with
 [`libre-devops/sentinel/azurerm`](https://registry.terraform.io/modules/libre-devops/sentinel/azurerm/latest),
 which owns the workspace onboarding.
 
@@ -56,14 +56,14 @@ which owns the workspace onboarding.
 ```hcl
 module "sentinel" {
   source  = "libre-devops/sentinel/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.log_analytics.workspace_ids["log-ldo-uks-prd-001"]
 }
 
 module "sentinel_alert_rule" {
   source  = "libre-devops/sentinel-alert-rule/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.sentinel.onboarding_id
 

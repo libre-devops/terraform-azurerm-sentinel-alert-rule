@@ -55,14 +55,14 @@ module "tags" {
 
 module "rg" {
   source  = "libre-devops/rg/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_groups = [{ name = local.rg_name, location = local.location, tags = module.tags.tags }]
 }
 
 module "log_analytics" {
   source  = "libre-devops/log-analytics-workspace/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_group_id = module.rg.ids[local.rg_name]
   location          = local.location
@@ -73,7 +73,7 @@ module "log_analytics" {
 
 module "sentinel" {
   source  = "libre-devops/sentinel/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.log_analytics.workspace_ids[local.law_name]
 }
@@ -184,8 +184,9 @@ module "sentinel_alert_rule" {
 
   # Gated: Sentinel pre-enables BuiltInFusion on every new workspace, so a net-new create
   # conflicts; enable this only against a workspace where you manage Fusion yourself (usually via
-  # import). The template GUID is the global Advanced Multistage Attack Detection template.
-  fusion_alert_rules = var.enable_fusion_rule ? {
+  # import). The template GUID is the global Advanced Multistage Attack Detection template. The
+  # gate rides through a filtered for instead of a ternary (conditional branches must unify types).
+  fusion_alert_rules = merge([for m in [{
     "advanced-multistage-attack" = {
       alert_rule_template_guid = "f71aba3d-28fb-450b-b192-4e76a83015c8"
 
@@ -198,24 +199,24 @@ module "sentinel_alert_rule" {
         },
       ]
     }
-  } : {}
+  }] : m if var.enable_fusion_rule]...)
 
   # Gated: MLBA templates (anomalous SSH or RDP login detection) only appear in a workspace once
   # the Syslog or SecurityEvents connector is feeding it, so a bare CI workspace cannot apply this.
-  mlba_alert_rules = var.enable_mlba_rule ? {
+  mlba_alert_rules = merge([for m in [{
     "anomalous-ssh-login" = {
       alert_rule_template_guid = var.mlba_template_guid
     }
-  } : {}
+  }] : m if var.enable_mlba_rule]...)
 }
 ```
 
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.0, < 2.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
 
@@ -224,10 +225,10 @@ No providers.
 ## Modules
 
 | Name | Source | Version |
-|------|--------|---------|
-| <a name="module_log_analytics"></a> [log\_analytics](#module\_log\_analytics) | libre-devops/log-analytics-workspace/azurerm | ~> 4.0 |
-| <a name="module_rg"></a> [rg](#module\_rg) | libre-devops/rg/azurerm | ~> 4.0 |
-| <a name="module_sentinel"></a> [sentinel](#module\_sentinel) | libre-devops/sentinel/azurerm | ~> 4.0 |
+| ---- | ------ | ------- |
+| <a name="module_log_analytics"></a> [log\_analytics](#module\_log\_analytics) | libre-devops/log-analytics-workspace/azurerm | ~> 5.0 |
+| <a name="module_rg"></a> [rg](#module\_rg) | libre-devops/rg/azurerm | ~> 5.0 |
+| <a name="module_sentinel"></a> [sentinel](#module\_sentinel) | libre-devops/sentinel/azurerm | ~> 5.0 |
 | <a name="module_sentinel_alert_rule"></a> [sentinel\_alert\_rule](#module\_sentinel\_alert\_rule) | ../../ | n/a |
 | <a name="module_tags"></a> [tags](#module\_tags) | libre-devops/tags/azurerm | ~> 4.0 |
 
@@ -238,7 +239,7 @@ No resources.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_deployed_branch"></a> [deployed\_branch](#input\_deployed\_branch) | Git branch the deployment came from. Auto-filled in CI from TF\_VAR\_deployed\_branch. | `string` | `""` | no |
 | <a name="input_deployed_repo"></a> [deployed\_repo](#input\_deployed\_repo) | Repository URL the deployment came from. Auto-filled in CI from TF\_VAR\_deployed\_repo. | `string` | `""` | no |
 | <a name="input_enable_fusion_rule"></a> [enable\_fusion\_rule](#input\_enable\_fusion\_rule) | Manage the Fusion rule. Off by default: Sentinel pre-enables BuiltInFusion on every new workspace, so a net-new create conflicts (import it instead on real workspaces). | `bool` | `false` | no |
@@ -251,7 +252,7 @@ No resources.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_alert_rule_ids"></a> [alert\_rule\_ids](#output\_alert\_rule\_ids) | Flat map of every rule created, keyed <kind>/<label>. |
 | <a name="output_alert_rule_ids_zipmap"></a> [alert\_rule\_ids\_zipmap](#output\_alert\_rule\_ids\_zipmap) | Flat map of every rule, keyed <kind>/<label>, to { name, id } (feed metadata parent\_id from this). |
 <!-- END_TF_DOCS -->

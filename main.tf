@@ -203,8 +203,8 @@ resource "azurerm_sentinel_alert_rule_ms_security_incident" "this" {
   display_name_exclude_filter = each.value.display_name_exclude_filter
 }
 
-# name is not set: it is deprecated on fusion rules (removed in provider v5; the service fixes the
-# name to the template), so the map key is only a plan-side label.
+# name is not set: azurerm 5 removed it from fusion rules (the service fixes the name to the
+# template), so the map key is only a plan-side label.
 resource "azurerm_sentinel_alert_rule_fusion" "this" {
   for_each = var.fusion_alert_rules
 
