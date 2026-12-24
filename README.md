@@ -101,6 +101,26 @@ module "sentinel_alert_rule" {
   both anomaly kinds live; Fusion and MLBA present behind flags (each un-appliable on a bare CI
   workspace for documented reasons).
 
+## Terraform policy
+
+[`policies`](./policies) holds [Terraform policies](https://developer.hashicorp.com/terraform/policy) for
+the resources this module manages. In an HCP Terraform or Terraform Enterprise policy set they check
+every plan, whichever module or resource block a resource comes from.
+
+| Policy | Resource | What it asks for |
+|--------|----------|------------------|
+| `scheduled_rule_enabled` | `azurerm_sentinel_alert_rule_scheduled` | Set enabled to true, so that the rule runs. A disabled rule is there in the list but detects nothing. Ignore this while the rule is switched off on purpose, for example to tune it. |
+| `scheduled_rule_creates_incidents` | `azurerm_sentinel_alert_rule_scheduled` | Set `create_incident_enabled` to true in the incident block, so that the alerts reach the incident queue. The Defender portal does not show the alerts of a rule that creates no incidents. Ignore this if the rule only collects information for later analysis. |
+| `nrt_rule_enabled` | `azurerm_sentinel_alert_rule_nrt` | Set enabled to true, so that the rule runs. A disabled rule is there in the list but detects nothing. Ignore this while the rule is switched off on purpose, for example to tune it. |
+| `nrt_rule_creates_incidents` | `azurerm_sentinel_alert_rule_nrt` | Set `create_incident_enabled` to true in the incident block, so that the alerts reach the incident queue. The Defender portal does not show the alerts of a rule that creates no incidents. Ignore this if the rule only collects information for later analysis. |
+
+They warn and never stop a run, and the module works the same without them. To use them, copy the
+folder at a release tag into the repository behind your policy set, and raise `enforcement_level` on
+the ones that should stop a run. They need Terraform 1.17 or later. `just policy` checks them with
+[`tfpolicy`](https://developer.hashicorp.com/terraform/policy/install), and the
+[Terraform policy standards](https://libredevops.org/docs/documents/terraform-policy-standards) say how
+they are written.
+
 ## Developing
 
 Local work needs **PowerShell 7+** and **[`just`](https://github.com/casey/just)**, because the recipes
@@ -110,10 +130,10 @@ just with `brew install just`, or `uv tool add rust-just` then `uv run just <rec
 
 Run `just` to list recipes: `just update-ldo-pwsh` (install or force-update LibreDevOpsHelpers from
 PSGallery), `just validate`, `just scan` (Trivy only), `just pwsh-analyze` (PSScriptAnalyzer only),
-`just plan`, `just apply`, `just destroy`, `just e2e`, `just test`, and `just docs` (the
-plan/apply/destroy recipes mirror the action, including the storage firewall dance; `just e2e`
-applies an example then always destroys it, defaulting to `minimal`, so nothing is left running).
-Releasing is also `just`:
+`just plan`, `just apply`, `just destroy`, `just e2e`, `just test`, `just policy` (the Terraform
+policies and their tests; needs tfpolicy), and `just docs` (the plan/apply/destroy recipes mirror
+the action, including the storage firewall dance; `just e2e` applies an example then always
+destroys it, defaulting to `minimal`, so nothing is left running). Releasing is also `just`:
 `just increment-release [patch|minor|major]` bumps, tags, and publishes a GitHub release, and the
 Terraform Registry picks up the tag.
 
